@@ -2,6 +2,7 @@ const TILE_COUNT = 16;
 const LEGACY_DB_NAME = "picture-times-db";
 const LEGACY_DB_VERSION = 1;
 const LEGACY_STORE = "photos";
+const SETTINGS_KEY = "picture-times-settings";
 
 const state = {
   photos: [],
@@ -226,8 +227,8 @@ function clampNumber(value, min, max, fallback) {
 }
 
 function getSettings() {
-  let min = clampNumber(els.minFactor.value, 1, 12, 2);
-  let max = clampNumber(els.maxFactor.value, 1, 12, 12);
+  let min = clampNumber(els.minFactor.value, 1, 12, 1);
+  let max = clampNumber(els.maxFactor.value, 1, 12, 9);
   if (min > max) [min, max] = [max, min];
   els.minFactor.value = String(min);
   els.maxFactor.value = String(max);
@@ -236,7 +237,40 @@ function getSettings() {
   els.targetCorrect.value = String(target);
 
   const selectedMode = document.querySelector("input[name='revealMode']:checked");
-  return { min, max, target, revealMode: selectedMode ? selectedMode.value : "blur" };
+  const settings = { min, max, target, revealMode: selectedMode ? selectedMode.value : "blur" };
+  saveSettings(settings);
+  return settings;
+}
+
+function loadSettings() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+  } catch (error) {
+    saved = {};
+  }
+
+  els.minFactor.value = String(clampNumber(saved.min, 1, 12, 1));
+  els.maxFactor.value = String(clampNumber(saved.max, 1, 12, 9));
+  els.targetCorrect.value = String(clampNumber(saved.target, 3, 20, 8));
+
+  const revealMode = saved.revealMode === "tiles" ? "tiles" : "blur";
+  const modeInput = document.querySelector(`input[name='revealMode'][value='${revealMode}']`);
+  if (modeInput) modeInput.checked = true;
+}
+
+function saveSettings(settings = getSettingsSnapshot()) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function getSettingsSnapshot() {
+  const selectedMode = document.querySelector("input[name='revealMode']:checked");
+  return {
+    min: clampNumber(els.minFactor.value, 1, 12, 1),
+    max: clampNumber(els.maxFactor.value, 1, 12, 9),
+    target: clampNumber(els.targetCorrect.value, 3, 20, 8),
+    revealMode: selectedMode ? selectedMode.value : "blur"
+  };
 }
 
 function randomInt(min, max) {
@@ -465,6 +499,12 @@ function bindEvents() {
   });
 
   els.startBtn.addEventListener("click", startRound);
+  [els.minFactor, els.maxFactor, els.targetCorrect].forEach((input) => {
+    input.addEventListener("change", () => saveSettings());
+  });
+  document.querySelectorAll("input[name='revealMode']").forEach((input) => {
+    input.addEventListener("change", () => saveSettings());
+  });
   els.resetUsedBtn.addEventListener("click", () => resetUsedPhotos(true));
   els.clearPhotosBtn.addEventListener("click", async () => {
     if (!window.confirm("Clear all imported photos?")) return;
@@ -489,6 +529,7 @@ function bindEvents() {
 }
 
 async function boot() {
+  loadSettings();
   bindEvents();
   if (await checkSession()) {
     await refreshPhotos();
