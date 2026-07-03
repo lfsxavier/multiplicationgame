@@ -1,0 +1,9 @@
+{
+  "name": "Picture Times",
+  "short_name": "Times",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f3ea",
+  "theme_color": "#f8f3ea",
+  "icons": []
+}

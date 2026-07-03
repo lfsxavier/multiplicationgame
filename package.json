@@ -1,0 +1,8 @@
+{
+  "name": "picture-times-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check public/app.js && node --check functions/_lib/shared.js && node --check functions/api/session.js && node --check functions/api/photos/index.js && node --check functions/api/photos/reset-used.js && node --check functions/api/photos/[id]/used.js && node --check functions/photos/[file].js"
+  }
+}

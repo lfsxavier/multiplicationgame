@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f8f3ea">
+    <title>Picture Times</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <section id="lockScreen" class="lock-screen">
+      <form id="lockForm" class="lock-panel">
+        <p class="eyebrow">Picture Times</p>
+        <h1>Family code</h1>
+        <label for="familyCode">Passcode</label>
+        <input id="familyCode" name="familyCode" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Unlock</button>
+        <p id="lockNotice" class="setup-notice" role="status"></p>
+      </form>
+    </section>
+
+    <main class="app-shell">
+      <section class="workspace" aria-live="polite">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Picture Times</p>
+            <h1 id="screenTitle">Practice</h1>
+          </div>
+          <div class="status-strip">
+            <span><strong id="photoCount">0</strong> photos</span>
+            <span><strong id="unusedCount">0</strong> new</span>
+          </div>
+        </header>
+
+        <section id="setupScreen" class="screen active">
+          <div class="setup-grid">
+            <section class="panel photo-panel">
+              <div class="panel-heading">
+                <h2>Photos</h2>
+                <label class="file-button">
+                  <input id="photoInput" type="file" accept="image/*" multiple>
+                  Add photos
+                </label>
+              </div>
+              <div id="photoGrid" class="photo-grid empty">
+                <div class="empty-state">
+                  <div class="empty-frame"></div>
+                  <p>Add a few favorite pictures to begin.</p>
+                </div>
+              </div>
+              <div class="panel-actions">
+                <button id="resetUsedBtn" class="secondary" type="button">Use all photos again</button>
+                <button id="clearPhotosBtn" class="quiet" type="button">Clear photos</button>
+              </div>
+            </section>
+
+            <section class="panel settings-panel">
+              <h2>Round</h2>
+              <div class="control-row">
+                <label for="minFactor">From</label>
+                <input id="minFactor" type="number" inputmode="numeric" min="1" max="12" value="2">
+                <label for="maxFactor">To</label>
+                <input id="maxFactor" type="number" inputmode="numeric" min="1" max="12" value="12">
+              </div>
+              <div class="control-row">
+                <label for="targetCorrect">Reveal after</label>
+                <input id="targetCorrect" type="number" inputmode="numeric" min="3" max="20" value="8">
+                <span>right answers</span>
+              </div>
+              <fieldset class="mode-picker">
+                <legend>Reveal</legend>
+                <label>
+                  <input type="radio" name="revealMode" value="blur" checked>
+                  Blur
+                </label>
+                <label>
+                  <input type="radio" name="revealMode" value="tiles">
+                  Pieces
+                </label>
+              </fieldset>
+              <p id="setupNotice" class="setup-notice" role="status"></p>
+              <button id="startBtn" class="primary" type="button">Start round</button>
+            </section>
+          </div>
+        </section>
+
+        <section id="gameScreen" class="screen">
+          <div class="game-grid">
+            <section class="reveal-stage" aria-label="Photo reveal">
+              <div class="photo-frame">
+                <img id="roundImage" alt="Hidden round photo">
+                <div id="tileOverlay" class="tile-overlay" aria-hidden="true"></div>
+                <div id="completeBadge" class="complete-badge">Revealed</div>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar"></div>
+              </div>
+            </section>
+
+            <section class="practice-panel">
+              <div class="round-stats">
+                <span><strong id="correctCount">0</strong>/<span id="targetCount">8</span> right</span>
+                <span><strong id="streakCount">0</strong> streak</span>
+              </div>
+              <div class="problem-card">
+                <div id="problemText" class="problem-text">2 x 4</div>
+                <div id="answerDisplay" class="answer-display" aria-label="Answer"> </div>
+                <p id="feedbackText" class="feedback">Ready?</p>
+              </div>
+              <div class="keypad" aria-label="Number pad">
+                <button type="button" data-key="7">7</button>
+                <button type="button" data-key="8">8</button>
+                <button type="button" data-key="9">9</button>
+                <button type="button" data-key="4">4</button>
+                <button type="button" data-key="5">5</button>
+                <button type="button" data-key="6">6</button>
+                <button type="button" data-key="1">1</button>
+                <button type="button" data-key="2">2</button>
+                <button type="button" data-key="3">3</button>
+                <button type="button" data-key="clear">Clear</button>
+                <button type="button" data-key="0">0</button>
+                <button type="button" data-key="submit">OK</button>
+              </div>
+              <div class="game-actions">
+                <button id="skipBtn" class="secondary" type="button">New photo</button>
+                <button id="homeBtn" class="quiet" type="button">Settings</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
