@@ -71,6 +71,7 @@ async function unlock(code) {
   hideLock();
   await refreshPhotos();
   await migrateLegacyPhotos();
+  await showDefaultScreen();
 }
 
 async function checkSession() {
@@ -95,6 +96,20 @@ function hideLock() {
   els.lockScreen.classList.add("hidden");
   els.familyCode.value = "";
   els.lockNotice.textContent = "";
+}
+
+async function showDefaultScreen() {
+  if (state.photos.length === 0) {
+    setScreen("setup");
+    return;
+  }
+
+  const unused = state.photos.filter((photo) => !photo.used);
+  if (unused.length === 0) {
+    await resetUsedPhotos(false);
+  }
+
+  await startRound();
 }
 
 async function getAllPhotos() {
@@ -478,6 +493,7 @@ async function boot() {
   if (await checkSession()) {
     await refreshPhotos();
     await migrateLegacyPhotos();
+    await showDefaultScreen();
   }
 }
 
