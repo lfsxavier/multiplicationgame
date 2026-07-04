@@ -288,6 +288,12 @@ h2 {
   flex-wrap: wrap;
 }
 
+.library-note {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
 .settings-panel {
   display: grid;
   gap: 16px;
@@ -376,6 +382,11 @@ h2 {
   transition: filter 360ms ease, transform 360ms ease;
 }
 
+.photo-frame.complete img {
+  filter: none !important;
+  transform: scale(1) !important;
+}
+
 .tile-overlay {
   position: absolute;
   inset: 0;
@@ -435,6 +446,26 @@ h2 {
 
 .practice-panel {
   padding: 16px;
+}
+
+.round-controls {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.round-controls .control-row {
+  align-items: center;
+}
+
+.round-controls .mode-picker {
+  grid-template-columns: 1fr 1fr;
+}
+
+.round-controls .secondary {
+  justify-self: stretch;
 }
 
 .round-stats {
@@ -575,6 +606,10 @@ h2 {
   }
 
   .mode-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .round-controls .mode-picker {
     grid-template-columns: 1fr;
   }
 }

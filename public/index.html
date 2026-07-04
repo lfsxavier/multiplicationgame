@@ -56,31 +56,10 @@
             </section>
 
             <section class="panel settings-panel">
-              <h2>Round</h2>
-              <div class="control-row">
-                <label for="minFactor">From</label>
-                <input id="minFactor" type="number" inputmode="numeric" min="1" max="12" value="1">
-                <label for="maxFactor">To</label>
-                <input id="maxFactor" type="number" inputmode="numeric" min="1" max="12" value="9">
-              </div>
-              <div class="control-row">
-                <label for="targetCorrect">Reveal after</label>
-                <input id="targetCorrect" type="number" inputmode="numeric" min="3" max="20" value="8">
-                <span>right answers</span>
-              </div>
-              <fieldset class="mode-picker">
-                <legend>Reveal</legend>
-                <label>
-                  <input type="radio" name="revealMode" value="blur" checked>
-                  Blur
-                </label>
-                <label>
-                  <input type="radio" name="revealMode" value="tiles">
-                  Pieces
-                </label>
-              </fieldset>
+              <h2>Library</h2>
+              <p class="library-note">Photos live here for grown-up setup.</p>
               <p id="setupNotice" class="setup-notice" role="status"></p>
-              <button id="startBtn" class="primary" type="button">Start round</button>
+              <button id="startBtn" class="primary" type="button">Start playing</button>
             </section>
           </div>
         </section>
@@ -99,6 +78,31 @@
             </section>
 
             <section class="practice-panel">
+              <section class="round-controls" aria-label="Practice settings">
+                <div class="control-row">
+                  <label for="minFactor">From</label>
+                  <input id="minFactor" type="number" inputmode="numeric" min="1" max="12" value="1">
+                  <label for="maxFactor">To</label>
+                  <input id="maxFactor" type="number" inputmode="numeric" min="1" max="12" value="9">
+                </div>
+                <div class="control-row">
+                  <label for="targetCorrect">Reveal after</label>
+                  <input id="targetCorrect" type="number" inputmode="numeric" min="3" max="20" value="8">
+                  <span>right answers</span>
+                </div>
+                <fieldset class="mode-picker">
+                  <legend>Reveal</legend>
+                  <label>
+                    <input type="radio" name="revealMode" value="blur" checked>
+                    Blur
+                  </label>
+                  <label>
+                    <input type="radio" name="revealMode" value="tiles">
+                    Pieces
+                  </label>
+                </fieldset>
+                <button id="saveSettingsBtn" class="secondary" type="button">Save</button>
+              </section>
               <div class="round-stats">
                 <span><strong id="correctCount">0</strong>/<span id="targetCount">8</span> right</span>
                 <span><strong id="streakCount">0</strong> streak</span>

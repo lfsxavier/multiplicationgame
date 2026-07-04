@@ -9,6 +9,7 @@ const state = {
   roundPhoto: null,
   answer: "",
   currentProblem: null,
+  completed: false,
   correct: 0,
   target: 8,
   streak: 0,
@@ -44,6 +45,7 @@ const els = {
   problemText: document.querySelector("#problemText"),
   answerDisplay: document.querySelector("#answerDisplay"),
   feedbackText: document.querySelector("#feedbackText"),
+  saveSettingsBtn: document.querySelector("#saveSettingsBtn"),
   keypad: document.querySelector(".keypad"),
   skipBtn: document.querySelector("#skipBtn"),
   homeBtn: document.querySelector("#homeBtn")
@@ -277,8 +279,9 @@ function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function choosePhoto() {
-  const unused = state.photos.filter((photo) => !photo.used);
+function choosePhoto(excludeId = null) {
+  let unused = state.photos.filter((photo) => !photo.used && photo.id !== excludeId);
+  if (unused.length === 0) unused = state.photos.filter((photo) => !photo.used);
   if (unused.length === 0) return null;
   return unused[Math.floor(Math.random() * unused.length)];
 }
@@ -298,7 +301,12 @@ function buildTiles() {
 async function startRound() {
   const settings = getSettings();
   await refreshPhotos();
-  const photo = choosePhoto();
+  let photo = choosePhoto(state.roundPhoto ? state.roundPhoto.id : null);
+  if (!photo && state.photos.length > 0) {
+    await resetUsedPhotos(false);
+    photo = choosePhoto(state.roundPhoto ? state.roundPhoto.id : null);
+  }
+
   if (!photo) {
     if (state.photos.length) {
       setSetupNotice("All photos have had a turn. Use all photos again to recycle them.", "try");
@@ -308,21 +316,33 @@ async function startRound() {
     return;
   }
 
-  state.roundPhoto = await setPhotoUsed(photo, true);
-  await refreshPhotos();
+  state.roundPhoto = photo;
+  state.completed = false;
   state.correct = 0;
   state.streak = 0;
   state.answer = "";
   state.target = settings.target;
   state.revealMode = settings.revealMode;
-  els.roundImage.src = `${state.roundPhoto.url}?v=${state.roundPhoto.createdAt}`;
-  els.roundImage.alt = state.roundPhoto.name;
+  await loadRoundImage(`${state.roundPhoto.url}?v=${state.roundPhoto.createdAt}`, state.roundPhoto.name);
   els.targetCount.textContent = String(state.target);
   els.completeBadge.classList.remove("visible");
+  els.roundImage.closest(".photo-frame").classList.remove("complete");
   buildTiles();
   setScreen("game");
   updateReveal();
   nextProblem();
+}
+
+async function loadRoundImage(url, alt) {
+  els.roundImage.alt = alt;
+  els.roundImage.src = url;
+  if (typeof els.roundImage.decode === "function") {
+    try {
+      await els.roundImage.decode();
+    } catch (error) {
+      console.warn("Round image did not decode before play started", error);
+    }
+  }
 }
 
 function setScreen(screen) {
@@ -350,7 +370,9 @@ function updateReveal() {
   els.streakCount.textContent = String(state.streak);
   els.progressBar.style.width = `${progress * 100}%`;
 
-  if (state.revealMode === "blur") {
+  if (progress >= 1) {
+    revealCompleteImage();
+  } else if (state.revealMode === "blur") {
     els.tileOverlay.style.display = "none";
     const blur = Math.round((1 - progress) * 28);
     const saturation = 0.7 + progress * 0.45;
@@ -370,8 +392,22 @@ function updateReveal() {
   els.completeBadge.classList.toggle("visible", progress >= 1);
 }
 
+function revealCompleteImage() {
+  els.roundImage.closest(".photo-frame").classList.add("complete");
+  els.tileOverlay.style.display = "none";
+  els.roundImage.style.filter = "none";
+  els.roundImage.style.transform = "scale(1)";
+}
+
+async function completeRound() {
+  if (!state.roundPhoto || state.completed) return;
+  state.completed = true;
+  await setPhotoUsed(state.roundPhoto, true);
+  await refreshPhotos();
+}
+
 async function checkAnswer() {
-  if (!state.currentProblem || !state.answer) return;
+  if (!state.currentProblem || !state.answer || state.completed) return;
   const guess = Number.parseInt(state.answer, 10);
   if (guess === state.currentProblem.answer) {
     state.correct += 1;
@@ -380,7 +416,10 @@ async function checkAnswer() {
     els.feedbackText.className = "feedback good";
     updateReveal();
 
-    if (state.correct >= state.target) return;
+    if (state.correct >= state.target) {
+      await completeRound();
+      return;
+    }
 
     window.setTimeout(nextProblem, 450);
   } else {
@@ -504,6 +543,13 @@ function bindEvents() {
   });
   document.querySelectorAll("input[name='revealMode']").forEach((input) => {
     input.addEventListener("change", () => saveSettings());
+  });
+  els.saveSettingsBtn.addEventListener("click", () => {
+    const settings = getSettings();
+    state.target = settings.target;
+    els.targetCount.textContent = String(settings.target);
+    els.feedbackText.textContent = "Saved";
+    els.feedbackText.className = "feedback good";
   });
   els.resetUsedBtn.addEventListener("click", () => resetUsedPhotos(true));
   els.clearPhotosBtn.addEventListener("click", async () => {
