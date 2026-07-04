@@ -163,8 +163,15 @@ h2 {
   align-items: start;
 }
 
+.game-grid {
+  grid-template-areas:
+    "stage controls"
+    "stage practice";
+}
+
 .panel,
-.practice-panel {
+.practice-panel,
+.round-controls {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -357,6 +364,7 @@ h2 {
 }
 
 .reveal-stage {
+  grid-area: stage;
   min-width: 0;
 }
 
@@ -445,15 +453,15 @@ h2 {
 }
 
 .practice-panel {
+  grid-area: practice;
   padding: 16px;
 }
 
 .round-controls {
+  grid-area: controls;
   display: grid;
   gap: 10px;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 16px;
 }
 
 .round-controls .control-row {
@@ -562,6 +570,14 @@ h2 {
   .setup-grid,
   .game-grid {
     grid-template-columns: 1fr;
+  }
+
+  .game-grid {
+    grid-template-areas:
+      "controls"
+      "stage"
+      "practice";
+    gap: 12px;
   }
 
   .photo-grid {

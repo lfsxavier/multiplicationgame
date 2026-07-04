@@ -9,6 +9,7 @@ const state = {
   roundPhoto: null,
   answer: "",
   currentProblem: null,
+  recentProblems: [],
   completed: false,
   correct: 0,
   target: 8,
@@ -279,6 +280,34 @@ function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+function problemKey(a, b) {
+  return `${a}x${b}`;
+}
+
+function orderedPairCount(min, max) {
+  const length = max - min + 1;
+  return length * length;
+}
+
+function chooseProblem(min, max) {
+  const allProblems = [];
+  for (let a = min; a <= max; a += 1) {
+    for (let b = min; b <= max; b += 1) {
+      allProblems.push({ a, b, key: problemKey(a, b) });
+    }
+  }
+
+  const recentLimit = Math.min(12, Math.max(0, orderedPairCount(min, max) - 1));
+  const recentKeys = recentLimit > 0 ? new Set(state.recentProblems.slice(-recentLimit)) : new Set();
+  let candidates = allProblems.filter((problem) => !recentKeys.has(problem.key));
+  if (candidates.length === 0) candidates = allProblems;
+
+  const selected = candidates[Math.floor(Math.random() * candidates.length)];
+  state.recentProblems.push(selected.key);
+  state.recentProblems = recentLimit > 0 ? state.recentProblems.slice(-recentLimit) : [];
+  return selected;
+}
+
 function choosePhoto(excludeId = null) {
   let unused = state.photos.filter((photo) => !photo.used && photo.id !== excludeId);
   if (unused.length === 0) unused = state.photos.filter((photo) => !photo.used);
@@ -354,8 +383,7 @@ function setScreen(screen) {
 
 function nextProblem() {
   const { min, max } = getSettings();
-  const a = randomInt(min, max);
-  const b = randomInt(min, max);
+  const { a, b } = chooseProblem(min, max);
   state.currentProblem = { a, b, answer: a * b };
   state.answer = "";
   els.problemText.textContent = `${a} x ${b}`;
